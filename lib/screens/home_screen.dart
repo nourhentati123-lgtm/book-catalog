@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/book.dart';
 import '../theme_notifier.dart';
-import 'book_detail_screen.dart';
 import 'catalog_screen.dart';
 import 'favorites_screen.dart';
 
@@ -13,18 +12,6 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  Book get _bookOfTheDay {
-    final now = DateTime.now();
-    final dayOfYear = now.difference(DateTime(now.year, 1, 1)).inDays;
-    return Book.ALL_BOOKS[dayOfYear % Book.ALL_BOOKS.length];
-  }
-
-  List<Book> get _suggestions {
-    final books = List<Book>.from(Book.ALL_BOOKS);
-    books.sort((a, b) => a.publicationYear.compareTo(b.publicationYear));
-    return books.take(8).toList();
-  }
-
   int get _authorsCount => Book.ALL_BOOKS.map((b) => b.author).toSet().length;
 
   int get _favoritesCount =>
@@ -41,15 +28,6 @@ class _HomeScreenState extends State<HomeScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(builder: (context) => const FavoritesScreen()),
-    ).then((_) => setState(() {}));
-  }
-
-  void _openDetail(Book book, String heroTag) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => BookDetailScreen(book: book, heroTag: heroTag),
-      ),
     ).then((_) => setState(() {}));
   }
 
@@ -72,14 +50,6 @@ class _HomeScreenState extends State<HomeScreen> {
             _buildHeader(isDark),
             const SizedBox(height: 20),
             _buildStats(cardColor, titleColor, textColor),
-            const SizedBox(height: 25),
-            _buildSectionTitle("Livre du jour", titleColor),
-            const SizedBox(height: 12),
-            _buildBookOfTheDay(cardColor, titleColor, textColor),
-            const SizedBox(height: 25),
-            _buildSectionTitle("Suggestions", titleColor),
-            const SizedBox(height: 12),
-            _buildSuggestions(titleColor, textColor),
             const SizedBox(height: 30),
           ],
         ),
@@ -231,170 +201,6 @@ class _HomeScreenState extends State<HomeScreen> {
             Text(label, style: TextStyle(fontSize: 12, color: textColor)),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildSectionTitle(String text, Color color) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: Text(
-        text,
-        style: TextStyle(
-          fontSize: 22,
-          fontWeight: FontWeight.bold,
-          color: color,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildBookOfTheDay(
-    Color cardColor,
-    Color titleColor,
-    Color textColor,
-  ) {
-    final book = _bookOfTheDay;
-    final tag = "home_day_${book.title}";
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: () => _openDetail(book, tag),
-        child: Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: cardColor,
-            borderRadius: BorderRadius.circular(18),
-          ),
-          child: Row(
-            children: [
-              Hero(
-                tag: tag,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(10),
-                  child: book.imageUrl != null
-                      ? Image.asset(
-                          book.imageUrl!,
-                          width: 90,
-                          height: 130,
-                          fit: BoxFit.cover,
-                        )
-                      : const SizedBox(
-                          width: 90,
-                          height: 130,
-                          child: Icon(Icons.menu_book, size: 50),
-                        ),
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      book.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: titleColor,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      book.author,
-                      style: TextStyle(fontSize: 14, color: textColor),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      "${book.pages} pages • ${book.publicationYear}",
-                      style: const TextStyle(fontSize: 12, color: Colors.grey),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      book.description,
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 13,
-                        height: 1.4,
-                        color: textColor,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSuggestions(Color titleColor, Color textColor) {
-    final books = _suggestions;
-
-    return SizedBox(
-      height: 230,
-      child: ListView.builder(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        itemCount: books.length,
-        itemBuilder: (context, index) {
-          final book = books[index];
-          final tag = "home_sugg_${book.title}";
-
-          return GestureDetector(
-            onTap: () => _openDetail(book, tag),
-            child: Container(
-              width: 130,
-              margin: const EdgeInsets.only(right: 14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Hero(
-                    tag: tag,
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: book.imageUrl != null
-                          ? Image.asset(
-                              book.imageUrl!,
-                              width: 130,
-                              height: 175,
-                              fit: BoxFit.cover,
-                            )
-                          : const SizedBox(
-                              width: 130,
-                              height: 175,
-                              child: Icon(Icons.menu_book, size: 50),
-                            ),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    book.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.bold,
-                      color: titleColor,
-                    ),
-                  ),
-                  Text(
-                    book.author,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 12, color: textColor),
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
       ),
     );
   }

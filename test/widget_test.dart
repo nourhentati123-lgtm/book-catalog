@@ -6,6 +6,5 @@ void main() {
     await tester.pumpWidget(const AppBook());
 
     expect(find.text('Découvrir les livres'), findsOneWidget);
-    expect(find.text('Livre du jour'), findsOneWidget);
   });
 }

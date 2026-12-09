@@ -45,7 +45,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.pop(context),
-          ),
+        ),
         actions: [
           IconButton(
             tooltip: isDark ? "Mode clair" : "Mode sombre",
