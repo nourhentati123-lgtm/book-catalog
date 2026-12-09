@@ -14,19 +14,26 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final book = widget.book;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final bgColor = isDark ? const Color(0xFF1C1B1A) : const Color(0xFFF5F1E9);
+    final cardColor = isDark ? const Color(0xFF2A2826) : Colors.white;
+    final titleColor = isDark ? const Color(0xFFE8D9C8) : const Color(0xFF493526);
+    final textColor = isDark ? const Color(0xFFCCCCCC) : const Color(0xFF555555);
+    final iconColor = isDark ? const Color(0xFFD7B89A) : Colors.brown;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F1E9),
+      backgroundColor: bgColor,
       appBar: AppBar(
         title: const Text("Détails du livre"),
-        backgroundColor: const Color(0xFFF5F1E9),
+        backgroundColor: bgColor,
         elevation: 0,
         centerTitle: true,
         actions: [
           IconButton(
             icon: Icon(
               book.isFavorite ? Icons.favorite : Icons.favorite_border,
-              color: book.isFavorite ? Colors.red : Colors.brown,
+              color: book.isFavorite ? Colors.red : iconColor,
             ),
             onPressed: () {
               setState(() {
@@ -50,7 +57,7 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                     borderRadius: BorderRadius.circular(15),
                     boxShadow: const [
                       BoxShadow(
-                        color: Colors.black26,
+                        color: Colors.black38,
                         blurRadius: 12,
                         offset: Offset(0, 6),
                       ),
@@ -63,10 +70,10 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                             book.imageUrl!,
                             fit: BoxFit.cover,
                           )
-                        : const Icon(
+                        : Icon(
                             Icons.menu_book,
                             size: 100,
-                            color: Colors.brown,
+                            color: iconColor,
                           ),
                   ),
                 ),
@@ -76,10 +83,10 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                 child: Text(
                   book.title,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 26,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF493526),
+                    color: titleColor,
                   ),
                 ),
               ),
@@ -90,39 +97,41 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                   horizontal: 10,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: cardColor,
                   borderRadius: BorderRadius.circular(15),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
-                    infoItem(Icons.person, "Auteur", book.author),
-                    infoItem(Icons.menu_book, "Pages", "${book.pages}"),
+                    infoItem(Icons.person, "Auteur", book.author, iconColor, textColor),
+                    infoItem(Icons.menu_book, "Pages", "${book.pages}", iconColor, textColor),
                     infoItem(
                       Icons.calendar_today,
                       "Année",
                       "${book.publicationYear}",
+                      iconColor,
+                      textColor,
                     ),
                   ],
                 ),
               ),
               const SizedBox(height: 25),
-              const Text(
+              Text(
                 "À propos de ce livre",
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF493526),
+                  color: titleColor,
                 ),
               ),
               const SizedBox(height: 12),
               Text(
                 book.description,
                 textAlign: TextAlign.justify,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   height: 1.7,
-                  color: Color(0xFF555555),
+                  color: textColor,
                 ),
               ),
               const SizedBox(height: 30),
@@ -133,11 +142,17 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
     );
   }
 
-  Widget infoItem(IconData icon, String label, String value) {
+  Widget infoItem(
+    IconData icon,
+    String label,
+    String value,
+    Color iconColor,
+    Color textColor,
+  ) {
     return Expanded(
       child: Column(
         children: [
-          Icon(icon, color: Colors.brown, size: 25),
+          Icon(icon, color: iconColor, size: 25),
           const SizedBox(height: 8),
           Text(
             label,
@@ -149,9 +164,10 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
             textAlign: TextAlign.center,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.bold,
+              color: textColor,
             ),
           ),
         ],

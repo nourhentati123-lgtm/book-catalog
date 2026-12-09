@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/book.dart';
 import '../widgets/card_book.dart';
+import '../theme_notifier.dart';
 import 'favorites_screen.dart';
 
 class CatalogScreen extends StatefulWidget {
@@ -13,6 +14,8 @@ class CatalogScreen extends StatefulWidget {
 class _CatalogScreenState extends State<CatalogScreen> {
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text("Book Catalog"),
@@ -20,13 +23,21 @@ class _CatalogScreenState extends State<CatalogScreen> {
         leading: const Icon(Icons.menu_book),
         actions: [
           IconButton(
+            tooltip: isDark ? "Mode clair" : "Mode sombre",
+            icon: Icon(isDark ? Icons.light_mode : Icons.dark_mode),
+            onPressed: () {
+              themeNotifier.value =
+                  isDark ? ThemeMode.light : ThemeMode.dark;
+            },
+          ),
+          IconButton(
             tooltip: "Favoris",
             icon: const Icon(Icons.favorite, color: Colors.red),
             onPressed: () {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => FavoritesScreen(),
+                  builder: (context) => const FavoritesScreen(),
                 ),
               ).then((_) => setState(() {}));
             },
