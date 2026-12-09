@@ -42,7 +42,10 @@ class _CatalogScreenState extends State<CatalogScreen> {
       appBar: AppBar(
         title: const Text("Book Catalog"),
         elevation: 10,
-        leading: const Icon(Icons.menu_book),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => Navigator.pop(context),
+          ),
         actions: [
           IconButton(
             tooltip: isDark ? "Mode clair" : "Mode sombre",

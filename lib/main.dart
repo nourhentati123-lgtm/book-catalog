@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import './screens/catalog_screen.dart';
+import './screens/home_screen.dart';
 import './theme_notifier.dart';
 
 void main() {
@@ -29,7 +29,7 @@ class AppBook extends StatelessWidget {
               brightness: Brightness.dark,
             ),
           ),
-          home: const CatalogScreen(),
+          home: const HomeScreen(),
         );
       },
     );
