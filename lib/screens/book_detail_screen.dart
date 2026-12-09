@@ -3,8 +3,13 @@ import '../models/book.dart';
 
 class BookDetailScreen extends StatefulWidget {
   final Book book;
+  final String heroTag;
 
-  const BookDetailScreen({super.key, required this.book});
+  const BookDetailScreen({
+    super.key,
+    required this.book,
+    required this.heroTag,
+  });
 
   @override
   State<BookDetailScreen> createState() => _BookDetailScreenState();
@@ -50,31 +55,34 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Center(
-                child: Container(
-                  height: 250,
-                  width: 180,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(15),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Colors.black38,
-                        blurRadius: 12,
-                        offset: Offset(0, 6),
-                      ),
-                    ],
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(15),
-                    child: book.imageUrl != null
-                        ? Image.asset(
-                            book.imageUrl!,
-                            fit: BoxFit.cover,
-                          )
-                        : Icon(
-                            Icons.menu_book,
-                            size: 100,
-                            color: iconColor,
-                          ),
+                child: Hero(
+                  tag: widget.heroTag,
+                  child: Container(
+                    height: 250,
+                    width: 180,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(15),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Colors.black38,
+                          blurRadius: 12,
+                          offset: Offset(0, 6),
+                        ),
+                      ],
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(15),
+                      child: book.imageUrl != null
+                          ? Image.asset(
+                              book.imageUrl!,
+                              fit: BoxFit.cover,
+                            )
+                          : Icon(
+                              Icons.menu_book,
+                              size: 100,
+                              color: iconColor,
+                            ),
+                    ),
                   ),
                 ),
               ),

@@ -38,6 +38,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
               itemBuilder: (context, index) {
                 return CardBook(
                   book: favorites[index],
+                  heroPrefix: "fav",
                   onChanged: () => setState(() {}),
                 );
               },

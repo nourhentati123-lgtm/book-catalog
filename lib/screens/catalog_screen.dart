@@ -12,9 +12,31 @@ class CatalogScreen extends StatefulWidget {
 }
 
 class _CatalogScreenState extends State<CatalogScreen> {
+  final TextEditingController _searchController = TextEditingController();
+  String _query = "";
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  List<Book> get _filteredBooks {
+    final q = _query.trim().toLowerCase();
+    if (q.isEmpty) return Book.ALL_BOOKS;
+    return Book.ALL_BOOKS.where((b) {
+      return b.title.toLowerCase().contains(q) ||
+          b.author.toLowerCase().contains(q);
+    }).toList();
+  }
+
+  int get _favoritesCount =>
+      Book.ALL_BOOKS.where((b) => b.isFavorite).length;
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final books = _filteredBooks;
 
     return Scaffold(
       appBar: AppBar(
@@ -32,7 +54,11 @@ class _CatalogScreenState extends State<CatalogScreen> {
           ),
           IconButton(
             tooltip: "Favoris",
-            icon: const Icon(Icons.favorite, color: Colors.red),
+            icon: Badge(
+              isLabelVisible: _favoritesCount > 0,
+              label: Text("$_favoritesCount"),
+              child: const Icon(Icons.favorite, color: Colors.red),
+            ),
             onPressed: () {
               Navigator.push(
                 context,
@@ -42,14 +68,61 @@ class _CatalogScreenState extends State<CatalogScreen> {
               ).then((_) => setState(() {}));
             },
           ),
+          const SizedBox(width: 8),
         ],
       ),
-      body: ListView.builder(
-        itemCount: Book.ALL_BOOKS.length,
-        itemBuilder: (context, index) {
-          final book = Book.ALL_BOOKS[index];
-          return CardBook(book: book);
-        },
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(15, 15, 15, 0),
+            child: TextField(
+              controller: _searchController,
+              onChanged: (value) => setState(() => _query = value),
+              decoration: InputDecoration(
+                hintText: "Rechercher un titre ou un auteur",
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: _query.isEmpty
+                    ? null
+                    : IconButton(
+                        icon: const Icon(Icons.clear),
+                        onPressed: () {
+                          _searchController.clear();
+                          setState(() => _query = "");
+                        },
+                      ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(30),
+                ),
+                contentPadding: const EdgeInsets.symmetric(vertical: 0),
+              ),
+            ),
+          ),
+          Expanded(
+            child: books.isEmpty
+                ? const Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.search_off, size: 80, color: Colors.grey),
+                        SizedBox(height: 12),
+                        Text(
+                          "Aucun livre trouvé",
+                          style: TextStyle(fontSize: 18, color: Colors.grey),
+                        ),
+                      ],
+                    ),
+                  )
+                : ListView.builder(
+                    itemCount: books.length,
+                    itemBuilder: (context, index) {
+                      return CardBook(
+                        book: books[index],
+                        onChanged: () => setState(() {}),
+                      );
+                    },
+                  ),
+          ),
+        ],
       ),
     );
   }

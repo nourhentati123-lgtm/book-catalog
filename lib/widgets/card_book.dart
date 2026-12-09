@@ -5,16 +5,24 @@ import '../screens/book_detail_screen.dart';
 class CardBook extends StatefulWidget {
   final Book book;
   final VoidCallback? onChanged;
+  final String heroPrefix;
 
-  const CardBook({super.key, required this.book, this.onChanged});
+  const CardBook({
+    super.key,
+    required this.book,
+    this.onChanged,
+    this.heroPrefix = "catalog",
+  });
 
   @override
   State<CardBook> createState() => _CardBookState();
 }
 
 class _CardBookState extends State<CardBook> {
+  String get _heroTag => "${widget.heroPrefix}_${widget.book.title}";
+
   Widget verifyImage() {
-    return widget.book.imageUrl == null
+    final image = widget.book.imageUrl == null
         ? const Icon(Icons.book, size: 50)
         : Image.asset(
             widget.book.imageUrl!,
@@ -22,6 +30,14 @@ class _CardBookState extends State<CardBook> {
             height: 70,
             fit: BoxFit.cover,
           );
+
+    return Hero(
+      tag: _heroTag,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(6),
+        child: image,
+      ),
+    );
   }
 
   @override
@@ -56,7 +72,10 @@ class _CardBookState extends State<CardBook> {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (context) => BookDetailScreen(book: book),
+              builder: (context) => BookDetailScreen(
+                book: book,
+                heroTag: _heroTag,
+              ),
             ),
           ).then((_) {
             setState(() {});
